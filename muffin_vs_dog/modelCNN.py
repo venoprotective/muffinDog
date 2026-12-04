@@ -1,6 +1,4 @@
-import torch
 import torch.nn as nn
-import torch.optim as optim
 
 
 class CNN(nn.Module):
@@ -54,7 +52,7 @@ class CNN(nn.Module):
             nn.Dropout(p=0.5),
             nn.Linear(
                 in_features=128,
-                out_features=1
+                out_features=2
             )
         )
 
