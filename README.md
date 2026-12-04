@@ -42,8 +42,8 @@
 ### 1. Клонируем репозиторий
 
 ```bash
-git clone https://github.com/venoprotective/<muffinDog>.git
-cd <muffinDog>
+git clone https://github.com/venoprotective/muffinDog.git
+cd muffinDog
 ```
 
 ### 2. Создаём виртуальное окружение (рекомендуется)
