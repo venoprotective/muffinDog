@@ -22,7 +22,7 @@ test_tf = transforms.Compose([
     transforms.Normalize(mean=[0.485, 0.456, 0.406],
                          std =[0.229, 0.224, 0.225])
 ])
-classes = ["muffin", "dog"]
+classes = ["dog", "muffin"]
 folder_path =  BASE_DIR / 'dataTest'
 weigths_path = BASE_DIR / 'cnn_weigths.pth'
 model = CNN(device=device)
@@ -59,7 +59,7 @@ for filename in sorted(os.listdir(folder_path)):
 cols = 5
 rows = ceil(len(results) / cols)    
 
-fig, axes = plt.subplots(rows, cols)
+fig, axes = plt.subplots(rows, cols, squeeze=False)
 
 for ax in axes.flat:
     ax.axis('off')

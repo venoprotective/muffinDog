@@ -21,7 +21,7 @@ def plot_test(
     std = np.array([0.229, 0.224, 0.225])
 
     total_rows = 2 if len(wrong_idx) > 0 else 1
-    fig, ax = plt.subplots(total_rows, max(num_correct, num_wrong))
+    fig, ax = plt.subplots(total_rows, max(num_correct, num_wrong), squeeze=False)
 
     def draw(ax, idx, color):
         img = imgs[idx].permute(1, 2, 0).numpy()

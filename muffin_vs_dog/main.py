@@ -44,7 +44,7 @@ def run_epoch(model : CNN, optimizer : optim , epochs : int, train_data, val_dat
             model.eval()
             epoch_val_loss = []
             epoch_val_accuracy = []
-            for x_val_batch, y_val_batch in val_loader:
+            for x_val_batch, y_val_batch in val_data:
                 x_val_batch, y_val_batch = x_val_batch.to(device), y_val_batch.to(device)
                 
                 y_pred = model(x_val_batch)

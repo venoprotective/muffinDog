@@ -32,15 +32,24 @@ train_dir = os.path.join(path, "train")
 test_dir = os.path.join(path, "test")
 
 #dataset for dataloader
-train_img_folder = ImageFolder(train_dir, transform=train_tf)
 test_image_folder = ImageFolder(test_dir, transform=test_tf)
+
+train_img_folder = ImageFolder(train_dir, transform=train_tf)
+val_img_folder = ImageFolder(train_dir, transform=test_tf)
 
 val_size = int(0.2 * len(train_img_folder))
 train_size = len(train_img_folder) - val_size
-train_dataset, val_dataset = random_split(train_img_folder, 
-                                          [train_size, val_size],
-                                           generator=torch.Generator().manual_seed(seed)
-                                           )
+
+train_dataset, val_indices = random_split(
+    range(len(train_img_folder)),
+    [train_size, val_size],
+    generator=torch.Generator().manual_seed(seed)
+)
+
+from torch.utils.data import Subset
+train_dataset = Subset(train_img_folder, train_dataset.indices)
+val_dataset = Subset(val_img_folder, val_indices.indices)
+
 #dataloader
 train_loader = DataLoader(
     dataset=train_dataset, 
