@@ -1,135 +1,171 @@
-# Бинарная классификация изображений (Muffin vs Chihuahua) 🧁 vs 🐕 
+# muffinDog — Muffin vs. Chihuahua
 
-Учебный проект по Computer Vision, в котором с нуля реализована бинарная классификация изображений на примере датасета «маффин или чихуахуа». Полностью собственный пайплайн: от автоматической загрузки данных с Kaggle до визуализации ошибок модели.
+Бинарная классификация изображений на PyTorch: сверточная нейросеть (CNN), которая отличает маффины от чихуахуа. Модель обучается с нуля, без предобученных архитектур.
 
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
+<p align="center">
+  <img src="muffin_vs_dog/dataTest/dog8.jpg" width="220" alt="Чихуахуа">
+  <img src="muffin_vs_dog/dataTest/muffin2.jpeg" width="220" alt="Маффин">
+  <br>
+  <sub>Примеры изображений из локального набора dataTest</sub>
+</p>
 
----
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white" alt="PyTorch">
+  <img src="https://img.shields.io/badge/Computer%20Vision-CNN-555555" alt="Computer Vision">
+</p>
 
-## 📖 О проекте
+Репозиторий содержит полный цикл работы с моделью: загрузку датасета с Kaggle, предобработку изображений, обучение, валидацию, оценку на тестовой выборке и инференс с готовыми весами.
 
-Проект решает задачу **бинарной классификации изображений**: модель учится отличать маффинов от чихуахуа. Реализован полноценный пайплайн работы с данными и моделью:
+## Быстрый старт
 
-1. **Загрузка данных** — датасет автоматически скачивается с Kaggle через `kagglehub`.
-2. **Подготовка** — разделение на обучающую и валидационную выборки, аугментация.
-3. **Обучение** — кастомная CNN-архитектура, написанная с нуля на PyTorch (без предобученных весов).
-4. **Оценка** — подсчёт метрик на валидации и тесте.
-5. **Визуализация** — графики лосса/точности и сетка примеров с правильными и неправильными предсказаниями.
+### 1. Установка
 
-Проект написан как учебная задача — код разбит на модули, чтобы каждый этап пайплайна было удобно изучать отдельно.
-
----
-
-## 📁 Структура проекта
-
-```
-.
-├── main.py            # Точка входа: запуск обучения и тестирования
-├── data.py            # Загрузка датасета, аугментации, разделение на train/val
-├── modelCNN.py        # Архитектура кастомной сверточной нейросети
-├── visual.py          # Функции plot_train() и plot_test()
-├── settings.py        # Все гиперпараметры и константы в одном месте
-└── requirements.txt   # Зависимости проекта
-
-```
-
----
-
-## 🚀 Установка и запуск
-
-### 1. Клонируем репозиторий
+Рекомендуется Python 3.11 и отдельное виртуальное окружение.
 
 ```bash
 git clone https://github.com/venoprotective/muffinDog.git
-cd muffinDog
+cd muffinDog/muffin_vs_dog
+python -m venv .venv
 ```
 
-### 2. Создаём виртуальное окружение (рекомендуется)
+Активируйте окружение:
 
 ```bash
-python -m venv venv
-source venv/bin/activate        # Linux / macOS
-venv\Scripts\activate           # Windows
+# Linux / macOS
+source .venv/bin/activate
 ```
 
-### 3. Устанавливаем зависимости
+```powershell
+# Windows (PowerShell)
+.\.venv\Scripts\Activate.ps1
+```
+
+**CPU**
 
 ```bash
-pip install -r requirements.txt
+python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements.txt
 ```
 
-### 4. Настраиваем Kaggle API
+<details>
+<summary><b>NVIDIA GPU (CUDA 12.8)</b></summary>
 
-Для автоматической загрузки датасета нужен токен Kaggle. Положи файл `kaggle.json` в `~/.kaggle/` (Linux/macOS) или `C:\Users\<User>\.kaggle\` (Windows).
+Вместо CPU-установки выполните следующие команды в чистом виртуальном окружении. Требуется совместимый драйвер NVIDIA.
 
-### 5. Запускаем
+```bash
+python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+python -m pip install -r requirements_gpu.txt seaborn
+```
+
+Проверка доступности CUDA:
+
+```bash
+python -c "import torch; print(torch.cuda.is_available())"
+```
+
+`seaborn` устанавливается дополнительно, поскольку он используется в `visual.py`, но отсутствует в `requirements_gpu.txt`. Если сборка CUDA 12.8 не подходит для вашей системы, выберите подходящую на [официальном сайте PyTorch](https://pytorch.org/get-started/locally/).
+
+</details>
+
+### 2. Запуск готовой модели
+
+```bash
+python test.py
+```
+
+Повторно обучать сеть и скачивать датасет Kaggle не нужно: веса [`cnn_weigths.pth`](muffin_vs_dog/cnn_weigths.pth) и 26 изображений (13 собак и 13 маффинов) уже находятся в репозитории.
+
+Скрипт выводит предсказанный класс и уверенность модели (softmax, в процентах), а затем показывает изображения с реальными и предсказанными классами. Верные ответы отмечаются зелёным, ошибки — красным.
+
+Чтобы проверить собственные изображения, добавьте их в [`dataTest/`](muffin_vs_dog/dataTest/) с именами вида `dog14.jpg` или `muffin14.png`. Поддерживаются JPG, JPEG и PNG. Число в имени используется для фильтрации, а префикс — как истинная метка.
+
+В [`test.py`](muffin_vs_dog/test.py) можно ограничить набор изображений:
+
+```python
+ONLY_CLASS = None             # "dog", "muffin" или None — оба класса
+ONLY_RANGE = range(0, 27)     # номера изображений от 0 до 26
+```
+
+## Обучение с нуля
+
+Из каталога `muffin_vs_dog/`:
 
 ```bash
 python main.py
 ```
 
-После завершения обучения графики сохранятся в папку `images/`.
+Скрипт автоматически:
 
----
+1. Загружает [Muffin vs Chihuahua Image Classification](https://www.kaggle.com/datasets/samuelcortinhas/muffin-vs-chihuahua-image-classification) через `kagglehub`. При первом запуске потребуется интернет.
+2. Выделяет 20% исходной обучающей выборки под валидацию, оставляя отдельную тестовую выборку.
+3. Обучает CNN, выводя validation loss и accuracy после каждой эпохи.
+4. Показывает графики обучения, вычисляет test loss и accuracy и визуализирует до пяти правильных и пяти ошибочных предсказаний.
+5. Сохраняет веса в `cnn_weigths.pth` после закрытия окон с графиками.
 
-## ⚙️ Гиперпараметры
+Устройство выбирается автоматически: CUDA при её доступности, иначе CPU. Обучение перезаписывает поставляемый файл весов после успешного завершения.
 
-Все основные параметры вынесены в файл `settings.py` для удобства экспериментов.
+> **Примечание для CUDA:** в текущем `main.py` метки тестовой выборки переносятся на CPU, а предсказания остаются на GPU. Если запуск падает при построении итоговой визуализации из-за разных устройств, замените `all_pred.append(preds)` на `all_pred.append(preds.cpu())` в функции `test_model()`.
 
-| Параметр | Значение | Описание |
-|---|---|---|
-| `SEED` | `67` | Фиксация случайности для воспроизводимости |
-| `EPOCHS` | `20` | Количество эпох обучения |
-| `BATCH_SIZE` | `32` | Размер батча |
-| `LEARNING_RATE` | `1e-3` | Начальная скорость обучения |
-| `VAL_SPLIT` | `0.2` | Доля данных под валидацию |
-| `IMAGE_SIZE` | `128` | Размер входного изображения (128×128) |
-| `NUM_CLASSES` | `2` | Количество классов (маффин / чихуахуа) |
-| `NUM_WORKERS` | `2` | Потоки для `DataLoader` |
+## Архитектура модели
 
----
+Сеть реализована в [`modelCNN.py`](muffin_vs_dog/modelCNN.py). На вход поступают RGB-изображения размером 128 × 128. Каждый из трёх сверточных блоков состоит из Conv2d (ядро 3 × 3), ReLU и MaxPool2d (2 × 2).
 
-## 📊 Результаты работы
+| Слой | Размер выходного тензора без батча |
+| --- | --- |
+| Вход | 3 × 128 × 128 |
+| Conv + ReLU + Pool | 32 × 64 × 64 |
+| Conv + ReLU + Pool | 64 × 32 × 32 |
+| Conv + ReLU + Pool | 128 × 16 × 16 |
+| Flatten | 32 768 |
+| Linear + ReLU + Dropout (0.5) | 128 |
+| Linear | 2 |
 
-Примерные метрики на тестовой выборке:
+На выходе — два логита для классов `dog` и `muffin`. При обучении используется Cross Entropy Loss, при инференсе softmax преобразует логиты в оценки вероятностей классов.
 
+Предобработка включает изменение размера, преобразование в тензор и нормализацию с ImageNet mean/std. Случайное горизонтальное отражение применяется только на обучающей выборке.
+
+## Параметры обучения
+
+| Параметр | Значение | Где настроить |
+| --- | --- | --- |
+| Random seed | 67 | `settings.py` |
+| Размер изображения | 128 × 128 | `settings.py` |
+| Batch size | 32 | `settings.py` |
+| Эпохи | 15 | `settings.py` |
+| Оптимизатор | SGD | `main.py` |
+| Learning rate | 0.05 | `main.py` |
+| Доля валидации | 20% от train | `data.py` |
+| DataLoader workers | 4 | `data.py` |
+
+Размер входного изображения связан с размером первого полносвязного слоя. При изменении `img_size` потребуется адаптировать архитектуру и заново обучить модель.
+
+## Структура репозитория
+
+```text
+muffinDog/
+├── README.md
+└── muffin_vs_dog/
+    ├── dataTest/             # 26 локальных изображений для инференса
+    ├── cnn_weigths.pth       # Готовые веса CNN
+    ├── data.py               # Загрузка и предобработка данных
+    ├── main.py               # Обучение, оценка и сохранение весов
+    ├── modelCNN.py           # Архитектура сети
+    ├── test.py               # Инференс на локальных изображениях
+    ├── visual.py             # Графики метрик и примеры предсказаний
+    ├── settings.py           # Основные гиперпараметры
+    ├── requirements.txt      # Основные зависимости
+    └── requirements_gpu.txt  # Дополнительные зависимости для CUDA
 ```
-Test Accuracy: ~XX%
-Test Loss:     ~X.XX
-```
 
-> 💡 Точные значения зависят от количества эпох и сидов. Запусти проект и сравни свои результаты!
+## Результаты
 
----
+При обучении строятся графики train/validation loss и validation accuracy. Итоговые test loss и accuracy выводятся в консоль. Графики отображаются в окнах Matplotlib; автоматически в файлы они не сохраняются.
 
-## 🛠 Планы по улучшению (TODO)
+Фиксированные численные метрики в репозитории не опубликованы — их можно получить при запуске `main.py`. Скрипт `test.py` позволяет визуально проверить готовую модель без повторного обучения.
 
-- [ ] Подключить предобученные модели (`ResNet18`, `EfficientNet`) через `torchvision.models` и сравнить с кастомной CNN.
-- [ ] Добавить **Early Stopping** — останавливать обучение, если val loss не падает N эпох подряд.
-- [ ] Расширить аугментации: `RandomRotation`, `ColorJitter`, `RandomAffine`.
-- [ ] Подключить `TensorBoard` для интерактивного отслеживания метрик.
-- [ ] Сохранять лучший чекпоинт модели (`torch.save`) и подгружать его для инференса.
-- [ ] Попробовать learning rate scheduler (`StepLR`, `CosineAnnealingLR`).
+## Автор
 
----
+Дмитрий Перегудов · [GitHub](https://github.com/venoprotective) · [Telegram](https://t.me/NeNotice9)
 
-## 📄 Лицензия
-
-Проект распространяется под лицензией **MIT**. Подробности — в файле [LICENSE](LICENSE).
-
-```
-MIT License
-
-Copyright (c) 2026 Перегудов Дмитрий
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction...
-```
-
----
-
-> 📬 Если есть вопросы или предложения — пиши в Issues или в [Telegram](https://t.me/NeNotice9).
-> 🌟 Не забудь поставить ⭐, если проект оказался полезен!
+Лицензия: MIT (отдельный файл `LICENSE` пока отсутствует).
