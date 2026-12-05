@@ -19,9 +19,6 @@ if torch.cuda.is_available():
 else:
     device = torch.device("cpu")
 
-cnn = CNN(device=device)
-optimizer = optimizer = torch.optim.SGD(cnn.parameters(), lr=0.05)
-
 #train and val
 def run_epoch(model : CNN, optimizer : optim , epochs : int, train_data, val_data):
     train_losses = []
@@ -102,6 +99,9 @@ def test_model(model, test_data):
 
 if __name__ == '__main__':
 
+    cnn = CNN(device=device)
+    optimizer = optimizer = torch.optim.SGD(cnn.parameters(), lr=0.05)
+
     epoch_list = list(range(1, epochs + 1))
     
     tr_loss, vl_loss, vl_acc = run_epoch(
@@ -124,3 +124,6 @@ if __name__ == '__main__':
         num_correct=5,  
         num_wrong=5     
     )
+
+    torch.save(cnn.state_dict(), "cnn_weigths.pth")
+    
