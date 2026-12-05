@@ -1,6 +1,6 @@
 from settings import seed, epochs
 from modelCNN import CNN
-from data import train_loader, val_loader, test_loader
+from data import get_loaders
 
 import torch
 import torch.optim as optim
@@ -20,7 +20,7 @@ else:
     device = torch.device("cpu")
 
 #train and val
-def run_epoch(model : CNN, optimizer : optim , epochs : int, train_data, val_data):
+def run_epoch(model : CNN, optimizer : optim.Optimizer , epochs : int, train_data, val_data):
     train_losses = []
     val_losses = []
     val_accuracy = []
@@ -98,9 +98,9 @@ def test_model(model, test_data):
 
 
 if __name__ == '__main__':
-
+    train_loader, val_loader, test_loader, classes = get_loaders()
     cnn = CNN(device=device)
-    optimizer = optimizer = torch.optim.SGD(cnn.parameters(), lr=0.05)
+    optimizer = torch.optim.SGD(cnn.parameters(), lr=0.05)
 
     epoch_list = list(range(1, epochs + 1))
     
