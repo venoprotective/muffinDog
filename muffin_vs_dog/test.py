@@ -7,7 +7,11 @@ from settings import img_size
 import os 
 from pathlib import Path
 from math import ceil
+from collections import defaultdict
 
+
+ONLY_CLASS = None          # 'dog' / 'muffin' / None — все
+ONLY_RANGE = range(0, 26 + 1)   # какие номера тестировать
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -51,12 +55,34 @@ for filename in sorted(os.listdir(folder_path)):
     if not filename.lower().endswith(('.png', '.jpg', '.jpeg')):
         continue
 
+    stem = os.path.splitext(filename)[0].lower()
+    name_part = stem.rstrip('0123456789')
+    num_part = stem[len(name_part):]
+    if (ONLY_CLASS and name_part != ONLY_CLASS) or (num_part.isdigit() and int(num_part) not in ONLY_RANGE):
+        continue
+
     file_path = os.path.join(folder_path, filename)
     real_class = os.path.splitext(filename)[0].rstrip('0123456789').lower()
     img, pred_class, conf_score = predict_image(file_path)
     results.append((img, real_class, pred_class, conf_score))
 
+if not results:
+    print("Нет картинок по фильтру"); raise SystemExit
+
 cols = 5
+
+groups = defaultdict(list)
+for r in results:
+    groups[r[1]].append(r)
+
+ordered = []
+for cls in sorted(groups):          # 'dog' < 'muffin'
+    ordered.extend(groups[cls])
+    while len(ordered) % cols != 0:  
+        ordered.append(None)
+
+results = ordered
+
 rows = ceil(len(results) / cols)    
 
 fig, axes = plt.subplots(rows, cols, squeeze=False)
@@ -64,7 +90,10 @@ fig, axes = plt.subplots(rows, cols, squeeze=False)
 for ax in axes.flat:
     ax.axis('off')
 
-for ax, (img, real_class, pred_class, conf_score) in zip(axes.flat, results):
+for ax, item in zip(axes.flat, results):
+    if item is None:
+        continue
+    img, real_class, pred_class, conf_score = item
     color = 'green' if real_class == pred_class else 'red'
     ax.imshow(img)
     ax.set_title(f"True: {real_class}\nPred: {pred_class} ({conf_score:.2f}%)", color=color)
