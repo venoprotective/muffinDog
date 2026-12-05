@@ -1,0 +1,9 @@
+# --- PyTorch с поддержкой CUDA (устанавливать ОТДЕЛЬНОЙ командой, см. ниже) ---
+# torch
+# torchvision
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+# pip install -r requirements_gpu.txt
+# --- Остальные зависимости ---
+numpy
+matplotlib
+kagglehub
